@@ -1,0 +1,11 @@
+# 데이터와 가중치는 올리지 않음
+data/*
+!data/README.md
+*.zip
+*.pt
+*.pth
+*.tif
+runs/
+__pycache__/
+.venv/
+.ipynb_checkpoints/
