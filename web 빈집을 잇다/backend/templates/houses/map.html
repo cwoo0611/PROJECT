@@ -1,0 +1,53 @@
+{% extends "index.html" %}
+{# [담당 B] 빈집 찾기: 위는 지역·등급 고르기, 아래 왼쪽은 빈집 정보·주변 상가, 오른쪽은 지도 #}
+{% block title %}빈집 찾기 · 빈집을 잇다{% endblock %}
+{% block body_class %}map-page{% endblock %}
+{% block head %}
+<meta name="csrf-token" content="{{ auth_csrf }}">{# 찜하기 요청에 붙이는 보안 토큰 (A의 /api/saved 가 검사) #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
+{% endblock %}
+
+{% block main %}
+<main class="mapx">
+
+  <div class="mapx-top">
+    <h1>빈집 찾기</h1>
+    <div class="seg" id="regionTabs" role="group" aria-label="지역 선택"></div>
+    <div class="filters" id="gradeFilters" role="group" aria-label="등급 필터">
+      {% for g in grades %}
+      <label class="chip" title="{{ g.description }}">
+        <input type="checkbox" value="{{ g.grade_code }}" {% if g.is_default %}checked{% endif %}>
+        <span class="grade g{{ '0' if g.grade_code == 'NA' else g.grade_code }}">{{ g.label }}</span>
+        {{ g.description }}
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="mapx-body">
+    {# 왼쪽 정보 칸: map.js 가 상황에 따라 내용을 바꿔 그림 (지역 안내 → 빈집 목록 → 빈집 상세·주변 상가) #}
+    <aside class="mapx-side" id="side" aria-live="polite" data-logged-in="{{ 1 if me.member_id else 0 }}">
+      <p class="mapx-empty">지역 정보를 불러오는 중…</p>
+    </aside>
+
+    <div class="mapx-map">
+      <div id="kmap" class="mapx-canvas"></div>
+      <p class="map-note">빈집 위치는 리·동 중심 좌표예요</p>
+    </div>
+  </div>
+
+  {# [담당 C] 카드 정보 탭(주변 상권·시공 업체·연락처). 왼쪽 칸은 map.js 가 통째로 다시 그리므로
+    여기 숨겨 두었다가, 빈집 상세를 그릴 때 map.js 가 상세 아래(#cardTabsSlot)로 옮겨 붙인다 --지범 작업 #}
+  <div id="cardTabsHolder" hidden>
+    {% include "partials/card_tabs.html" %}{# --지범 작업 #}
+  </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if KAKAO_JS_KEY %}
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ KAKAO_JS_KEY }}&autoload=false"></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

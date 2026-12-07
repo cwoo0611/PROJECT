@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}빈집을 잇다{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/binjip.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{# ── 머리글 (공통) ── #}
+<header class="home-header" id="homeHeader">
+  <a class="home-brand" href="{{ url_for('main.index') }}">
+    <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 17 L11 10 L19 17 V28 H3 Z"/><path d="M19 22 H25"/><path d="M23 18 L28 14 L33 18 V28 H23"/></svg> <!-- 이미지가 아닌 점을 이어 선을 만든것.-->
+    빈집을 <em>잇다</em> <!-- fill: 도형내부 / stroke: 선 색상 / width : 선두께 / cap : 선 둥글게 / join : 모서리 둥글게-->
+  </a>
+  {# 오른쪽 앞: 바로가기 3개 (지금 보고 있는 화면은 굵게). 좁은 화면에서는 숨기고 ☰ 메뉴로 #}
+  <nav class="hdr-nav" aria-label="주요 메뉴">
+    <a href="{{ url_for('houses.map_page') }}" {% if request.endpoint == 'houses.map_page' %}aria-current="page"{% endif %}>빈집 찾기</a>
+    <a href="{{ url_for('trends.dashboard') }}" {% if request.endpoint == 'trends.dashboard' %}aria-current="page"{% endif %}>대시보드</a>
+    <a href="{{ url_for('mypage.saved_page') }}" {% if request.endpoint == 'mypage.saved_page' %}aria-current="page"{% endif %}>내 찜</a>
+  </nav>
+  {# 오른쪽: 로그인/회원가입 버튼 + 펼치는 메뉴 (열고 닫기는 static/js/header.js) #}
+  <div class="hdr-actions">
+    {% if me.member_id %}
+      <a class="hdr-btn" href="{{ url_for('mypage.mypage') }}">{{ me.nickname }}님</a>
+    {% else %}
+      <a class="hdr-btn" href="{{ url_for('auth.login') }}">로그인/회원가입</a>
+    {% endif %}
+
+    <button class="hdr-menu-btn" id="hdrMenuBtn" type="button"
+            aria-expanded="false" aria-controls="hdrMenu" aria-label="메뉴 열기">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <nav class="hdr-menu" id="hdrMenu" aria-label="전체 메뉴" hidden>
+      {% if me.member_id %}
+        <div class="hdr-menu-me">
+          <p><b>{{ me.nickname }}</b>님, 반가워요</p>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ auth_csrf }}">
+            <button type="submit">로그아웃</button>
+          </form>
+        </div>
+      {% else %}
+        <a class="hdr-menu-primary" href="{{ url_for('auth.login') }}">로그인/회원가입</a>
+      {% endif %}
+
+      <p class="hdr-menu-label">모든 메뉴</p>
+      <ul>
+        <li><a href="{{ url_for('houses.map_page') }}">빈집 찾기</a></li>
+        <li><a href="{{ url_for('mypage.saved_page') }}">내 찜{% if not me.member_id %}<small>로그인 필요</small>{% endif %}</a></li>
+        <li><a href="{{ url_for('trends.dashboard') }}">대시보드</a></li>
+        {# 공무원 화면은 /dashboard 아래쪽에 함께 나오므로 따로 링크를 두지 않음 #}
+        {% if me.role == 'user' %}
+        <li><a href="{{ url_for('manage.verify') }}">공무원 인증<small>초대 코드</small></a></li>
+        {% elif me.role == 'admin' %}
+        <li><a href="{{ url_for('manage.members') }}">회원 관리<small>관리자</small></a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+{# 본문: 보통 화면은 가운데 폭(.page) 안에 content 를 넣고, 메인처럼 화면 전체를 쓰는 곳은 main 블록을 통째로 바꿈 #}
+{% block main %}
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+
+{# ── 바닥글 (공통) ── #}
+<footer class="site-foot">
+  <p><span>소속</span>에이콘 아카데미</p>
+  <p><span>팀</span>3팀 : 빈집을 '잇다'</p>
+  <div><span>이메일</span>
+    <ul class="site-foot-mails">
+      <li><a href="mailto:roran000@gmail.com">roran000@gmail.com</a></li>
+      <li><a href="mailto:wjsdnwls8523@gmail.com">wjsdnwls8523@gmail.com</a></li>
+      <li><a href="mailto:skclsdndla12@gmail.com">skclsdndla12@gmail.com</a></li>
+      <li><a href="mailto:min095879@gmail.com">min095879@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/header.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
